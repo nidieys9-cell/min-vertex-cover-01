@@ -119,7 +119,9 @@ def degeneracy_order(adj, comp, degs, max_deg):
     of the removal order (smallest-last ordering of the complement).
     `degs` holds exact degrees within the alive graph.
     """
-    buckets = [0] * 40
+    # Degrees inside the component never exceed max_deg, so size the
+    # bucket array to that instead of the 40-vertex worst case.
+    buckets = [0] * (max_deg + 1)
     x = comp
     while x:
         b = x & -x
@@ -233,8 +235,7 @@ def solve_graph(n, adj):
         elif not nb & (nb - 1):
             alpha += 1
             u = nb.bit_length() - 1
-            alive &= ~b
-            alive &= ~nb
+            alive &= ~(b | nb)  # settle the leaf and its sole neighbour
             m = adj[u] & alive
             while m:
                 bb = m & -m
@@ -317,8 +318,7 @@ def main():
             adj[v] |= BIT[u]
         answers.append(str(solve_graph(n, adj)))
     with open("/output/" + name[:-3] + ".out", "w") as fh:
-        fh.write("\n".join(answers))
-        fh.write("\n")
+        fh.write("\n".join(answers) + "\n")
 
 
 if __name__ == "__main__":
